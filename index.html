@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>REAL WEB2APK BUILDER</title>
+    <style>
+        body { background: #000; color: #ff0000; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; }
+        .box { border: 2px solid #ff0000; padding: 30px; display: inline-block; margin-top: 50px; background: #0a0a0a; border-radius: 10px; box-shadow: 0 0 15px #ff0000; }
+        input { display: block; width: 300px; padding: 12px; margin: 15px 0; background: #1a1a1a; border: 1px solid #444; color: #fff; }
+        button { background: #ff0000; color: #fff; border: none; padding: 15px 30px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.3s; }
+        button:hover { background: #900; box-shadow: 0 0 20px #ff0000; }
+        #status { margin-top: 20px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>APK GENERATOR v1.0</h2>
+    <input type="text" id="appName" placeholder="Nama Aplikasi (Contoh: MyWeb)">
+    <input type="url" id="webUrl" placeholder="URL Web (https://...)">
+    <input type="password" id="githubToken" placeholder="GitHub Personal Access Token">
+    
+    <button onclick="triggerBuild()">START BUILD APK</button>
+    <div id="status">Status: Menunggu instruksi...</div>
+</div>
+
+<script>
+    async function triggerBuild() {
+        const name = document.getElementById('appName').value;
+        const url = document.getElementById('webUrl').value;
+        const token = document.getElementById('githubToken').value;
+        const status = document.getElementById('status');
+
+        if(!name || !url || !token) return alert("Lengkapi semua data!");
+
+        status.innerText = "Mengirim perintah ke Server Cloud...";
+
+        // Mengirim instruksi ke GitHub Actions
+        const response = await fetch(`https://api.github.com/repos/USER_GITHUB_ANDA/NAMA_REPO_ANDA/dispatches`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `token ${token}`,
+                'Accept': 'application/vnd.github.v3+json'
+            },
+            body: JSON.stringify({
+                event_type: 'build_apk',
+                client_payload: { app_name: name, app_url: url }
+            })
+        });
+
+        if(response.ok) {
+            status.innerText = "Build dimulai! Cek tab 'Actions' di GitHub Anda untuk mendownload APK.";
+            status.style.color = "#00ff00";
+        } else {
+            status.innerText = "Gagal terhubung ke server. Periksa Token!";
+        }
+    }
+</script>
+
+</body>
+</html>
